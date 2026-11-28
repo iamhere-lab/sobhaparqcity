@@ -178,8 +178,6 @@
     var emailErr = email ? emailProblem(email) : "";
     if (emailErr) { setError(form, "email", emailErr); ok = false; first = first || form.elements.email; }
     else setError(form, "email", "");
-    if (!form.elements.consent.checked) { setError(form, "consent", "Please tick the box so the sales team can contact you."); ok = false; first = first || form.elements.consent; }
-    else setError(form, "consent", "");
     return { ok: ok, first: first, name: name, cc: cc, digits: digits, email: email };
   }
 

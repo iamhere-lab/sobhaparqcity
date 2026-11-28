@@ -1139,3 +1139,5 @@ button.hero-eoi:hover, .action-bar .ab-enquire:hover,
   .hdr-call { padding: 0 10px; }
   .nav-toggle { width: 38px; height: 38px; }
 }
+
+.consent-note { display: block; min-height: 0; margin: 0; font-size: 11.5px; }
