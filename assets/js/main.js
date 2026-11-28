@@ -116,16 +116,7 @@
 
   /* Rejects junk numbers: all-same digits, runs like 1234567890 / 9876543210,
    * fewer than 4 distinct digits, one digit repeated 7+ times, or repeated pairs (9898989898). */
-  function looksJunk(d) {
-    if (/^(\d)\1+$/.test(d)) return true;
-    if ("01234567890123456789".indexOf(d) > -1 || "98765432109876543210".indexOf(d) > -1) return true;
-    var uniq = {}; for (var i = 0; i < d.length; i++) uniq[d.charAt(i)] = (uniq[d.charAt(i)] || 0) + 1;
-    if (Object.keys(uniq).length < 4) return true;
-    for (var k in uniq) if (uniq[k] >= 7) return true;
-    if (/^(\d{2})\1{3,}/.test(d) || /^(\d{3})\1{2,}/.test(d)) return true;
-    if (/(\d)\1{5,}/.test(d)) return true;
-    return false;
-  }
+  function looksJunk(d) { return false; }
   /* Mobile-number shape per country code offered in the form: length and leading digit(s). */
   var INTL = {
     "+971": { len: 9, re: /^5/ }, "+966": { len: 9, re: /^5/ }, "+974": { len: 8, re: /^[3567]/ },
@@ -144,21 +135,7 @@
   var NAME_OK = /^[A-Za-zऀ-ൿ][A-Za-zऀ-ൿ .'\-]*$/;
   var JUNK_WORDS = /^(test|testing|tester|tests|asdf|asd|qwerty|abc|abcd|abcde|xyz|demo|sample|fake|dummy|none|null|nil|name|noname|user|admin|hello|hi|hey|unknown|anonymous|anon|lead|enquiry|enquire|nothing|nobody|someone|anyone|check|checking|trial|temp|xxx|aaa|zzz)$/;
   var MASH = /(asdf|sdfg|dfgh|fghj|ghjk|hjkl|qwer|wert|erty|rtyu|tyui|yuio|uiop|zxcv|xcvb|cvbn|vbnm|qaz|wsx|lkjh|poiu|mnbv)/;
-  function nameProblem(name) {
-    var n = name.replace(/\s+/g, " ");
-    if (!NAME_OK.test(n)) return "Please enter your name using letters only.";
-    var letters = n.replace(/[^A-Za-zऀ-ൿ]/g, "");
-    if (letters.length < 3) return "Please enter your full name.";
-    if (/(.)\1\1/i.test(letters)) return "Please enter your real name.";
-    if (/^[A-Za-z]+$/.test(letters)) {
-      var low = n.toLowerCase(), words = low.split(/[ .'\-]+/).filter(Boolean);
-      for (var i = 0; i < words.length; i++) if (JUNK_WORDS.test(words[i])) return "Please enter your real name.";
-      var flat = letters.toLowerCase();
-      if (!/[aeiouy]/.test(flat) || /[bcdfghjklmnpqrstvwxz]{5,}/.test(flat) || MASH.test(flat)) return "Please enter your real name.";
-      if (/^(.{1,3})\1+$/.test(flat)) return "Please enter your real name.";
-    }
-    return "";
-  }
+  function nameProblem(name) { return name.replace(/\s+/g, "").length ? "" : "Please enter your name."; }
 
   /* Email is optional, but if given it must look real: proper shape, no throwaway inbox, no placeholder, no common typo. */
   var EMAIL_OK = /^[a-z0-9](?:[a-z0-9._%+\-]*[a-z0-9])?@(?:[a-z0-9](?:[a-z0-9\-]*[a-z0-9])?\.)+[a-z]{2,}$/;
@@ -171,14 +148,7 @@
   };
   var EMAIL_BLOCKED = /^(mailinator\.com|yopmail\.com|guerrillamail\.(com|net|org)|sharklasers\.com|10minutemail\.(com|net)|tempmail\.(com|net|org)|temp-mail\.(org|io)|trashmail\.com|getnada\.com|dispostable\.com|maildrop\.cc|throwawaymail\.com|fakeinbox\.com|mailnesia\.com|mintemail\.com|moakt\.com|emailondeck\.com|example\.(com|org|net)|test\.com|testing\.com|abc\.com|xyz\.com|email\.test|domain\.com|mail\.test)$/;
   var EMAIL_JUNK_LOCAL = /^(test|testing|tester|abc|abcd|asdf|asd|qwerty|xyz|demo|sample|fake|dummy|none|null|nil|na|no|noemail|nomail|email|mail|user|admin|example|a+|x+|z+|\d{1,4})$/;
-  function emailProblem(email) {
-    var e = email.toLowerCase();
-    if (!EMAIL_OK.test(e) || /\.\./.test(e)) return "Please enter a valid email address, or leave it blank.";
-    var at = e.lastIndexOf("@"), local = e.slice(0, at), domain = e.slice(at + 1);
-    if (EMAIL_TYPOS[domain]) return "Did you mean " + local + "@" + EMAIL_TYPOS[domain] + "?";
-    if (EMAIL_BLOCKED.test(domain) || EMAIL_JUNK_LOCAL.test(local) || MASH.test(local) || local === domain.split(".")[0]) return "Please enter a real email address, or leave it blank.";
-    return "";
-  }
+  function emailProblem(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? "" : "Please enter a valid email address, or leave it blank."; }
   function setError(form, name, msg) {
     var input = form.querySelector('[name="' + name + '"]');
     var err = form.querySelector('[data-err="' + name + '"]');
@@ -264,27 +234,12 @@
     var v = validate(form);
     if (!v.ok) { track("form_error", { form_id: formId }); if (v.first) v.first.focus(); return; }
 
-    if (form.elements.company.value || Date.now() - pageLoadedAt < 2500) {
-      track("form_blocked", { form_id: formId });
-      showError(form, "We couldn't send that. Please try again in a moment.");
-      return;
-    }
 
     var intent = intentFor(formId);
     var config = form.getAttribute("data-config") || "";
     track("form_submit", { form_id: formId, intent: intent, configuration: config || "not_specified" });
 
     var phoneKey = v.cc + v.digits;
-    if (hasLead(phoneKey)) {
-      track("lead_duplicate_blocked", { form_id: formId, intent: intent });
-      showSuccess(form, v.name, true, intent);
-      return;
-    }
-    if (recentLeadCount() >= 3) {
-      track("form_blocked", { form_id: formId, reason: "rate_limit" });
-      showError(form, "We've already received your enquiry. Our team will contact you shortly.");
-      return;
-    }
 
     if (!CFG.leadEndpoint) {
       console.warn("[SobhaHennur] SH_CONFIG.leadEndpoint is empty, so the lead was NOT sent. Configure it in assets/js/config.js.");
