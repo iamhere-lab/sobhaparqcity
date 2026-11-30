@@ -645,7 +645,7 @@
       <label for="tpl-company">Company</label>
       <input id="tpl-company" name="company" type="text" tabindex="-1" autocomplete="off">
     </div>
-    <p class="consent consent-note"><span class="consent-text">By submitting, you agree to be contacted by Buildnest Realty Pvt Ltd about SOBHA ParQ City by call, SMS, WhatsApp or email.</span> <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
+    <label class="consent-check" style="display:flex;align-items:flex-start;gap:10px;margin:0;font-size:12.5px;line-height:1.5;color:#555960;cursor:pointer"><input type="checkbox" name="consent" value="yes" style="width:18px;height:18px;margin:2px 0 0;flex:0 0 auto"><span><span class="consent-text">I agree to be contacted by Buildnest Realty Pvt Ltd about SOBHA ParQ City by call, SMS, WhatsApp or email.</span> <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></span></label><p class="err consent-err" aria-live="polite"></p>
     <button class="btn-outline btn-submit" type="submit">Submit</button>
     <p class="form-status" role="status" aria-live="polite"></p>
   </form>
@@ -661,7 +661,7 @@
   document.querySelectorAll(".js-no-phone").forEach(function (el) { el.hidden = has; });
 })();
 </script>
-<script src="assets/js/main.js?v=20261118e" defer></script>
+<script src="assets/js/main.js?v=20261130c" defer></script>
 
 <script>
 /* Channel-partner agent RERA in the disclaimer, once set in config.js. */
